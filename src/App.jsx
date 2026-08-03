@@ -1,29 +1,48 @@
 import { useEffect, useState } from "react";
-import MouseGlow from "./components/MouseGlow";
-import ParticleBackground from "./components/ParticleBackground";
+import ScrollProgress from "./components/ScrollProgress";
+import VideoBackground from "./components/VideoBackground";
+import BootScreen from "./components/BootScreen";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import About from "./components/About";
 import Stats from "./components/Stats";
-import Services from "./components/Services";
+import TechMarquee from "./components/TechMarquee";
+import About from "./components/About";
+import Journey from "./components/Journey";
 import Experience from "./components/Experience";
 import Projects from "./components/Projects.jsx";
+import AITools from "./components/AITools";
 import Skills from "./components/Skills";
-import Education from "./components/Education";
 import Testimonials from "./components/Testimonials";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import Socials from "./components/Socials";
 import "./App.css";
 
 function App() {
-  const [projectFilter, setProjectFilter] = useState("All");
-  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
+  const [booting, setBooting] = useState(() => {
+    try {
+      return !sessionStorage.getItem("booted");
+    } catch {
+      return true;
+    }
+  });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+    document.documentElement.setAttribute("data-theme", "light");
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = booting ? "hidden" : "";
+    if (!booting) {
+      try {
+        sessionStorage.setItem("booted", "1");
+      } catch {
+        /* noop */
+      }
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [booting]);
 
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll("#hero, .section"));
@@ -43,26 +62,24 @@ function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [booting]);
 
   return (
     <>
-      <MouseGlow />
-      <ParticleBackground />
-      <Navbar
-        theme={theme}
-        onThemeToggle={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
-      />
-      <Socials />
+      {booting && <BootScreen onDone={() => setBooting(false)} />}
+      <VideoBackground />
+      <ScrollProgress />
+      <Navbar />
       <main>
-        <Hero onTagSelect={setProjectFilter} />
+        <Hero />
         <Stats />
+        <TechMarquee />
         <About />
-        <Services />
+        <Journey />
         <Experience />
-        <Projects activeFilter={projectFilter} onFilterChange={setProjectFilter} />
+        <Projects />
+        <AITools />
         <Skills />
-        <Education />
         <Testimonials />
         <Contact />
       </main>

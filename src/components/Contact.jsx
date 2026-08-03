@@ -20,7 +20,7 @@ function Contact() {
     <section id="contact" className="section cta-section">
       <h2 className="contact-title">Let's Build Something Meaningful.</h2>
       <p className="contact-subtitle">
-        Open for Full Stack and AI/ML opportunities.
+        Open for Full Stack and AI/ML opportunities — remote &amp; relocation friendly.
       </p>
       <div className="contact-container">
         <a

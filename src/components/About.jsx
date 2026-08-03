@@ -6,26 +6,28 @@ function About() {
       <div className="about-content">
         <h2>About Me</h2>
         <p className="about-lead">
-          Software Developer with strong foundations in Python, JavaScript, SQL, and Data Automation.
+          Full-Stack & ML Engineer building AI-powered tools and practical apps that solve real problems.
         </p>
         <p className="about-subtitle">
-          I have hands-on experience in:
+          I turn everyday problems into working software. What I bring:
         </p>
         <ul className="about-list">
-            <li>Full Stack Development</li>
-            <li>ML-based Recommendation Systems</li>
-            <li>Backend Logic Development</li>
-            <li>Data Analysis & Automation</li>
+          <li>Full-Stack development — Python, React, Flask & SQLite shipped end to end</li>
+          <li>ML prediction systems — a crop model at 90% accuracy on 2,200+ soil samples</li>
+          <li>AI automation — speech-to-text pipelines that cut manual data-entry hours</li>
+          <li>Data engineering — VWAP detection, trend analysis, and clean data pipelines</li>
         </ul>
         <p className="about-body">
-          I have a proven ability to build scalable applications, optimize workflows, and work with real-world datasets. I am currently seeking developer or data-focused roles in product-driven teams where I can deliver immediate impact.
+          I publish cross-platform apps (Web + Android), deploy machine-learning models
+          behind REST APIs, and automate real workflows end to end. I am seeking{" "}
+          <strong>Full Stack &amp; ML Engineer</strong> roles — open to remote or relocation.
         </p>
         <div className="mission-card">
           <h3>Mission</h3>
           <p>{missionStatement}</p>
         </div>
         <div className="about-cta">
-          <a href="https://drive.google.com/uc?export=download&id=1eCqX4Bx3bc7I_i-p8DeR5s5cY9k6itWA" className="btn-ghost">Download Resume</a>
+          <a href="/resume.pdf" download className="btn-ghost">Download Resume</a>
         </div>
       </div>
     </section>

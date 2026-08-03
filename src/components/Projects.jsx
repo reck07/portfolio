@@ -1,89 +1,39 @@
-import { useState } from 'react';
 import { projects } from './projectsData.js';
 
-function Projects({ activeFilter = 'All', onFilterChange = () => {} }) {
-  const [expandedProjectId, setExpandedProjectId] = useState(null);
-  const categories = ['All', 'Frontend', 'AI/ML', 'Data Eng', 'Web App'];
-  const filter = categories.includes(activeFilter) ? activeFilter : 'All';
-
-  const filteredProjects =
-    filter === 'All' ? projects : projects.filter((project) => project.category === filter);
-  const visibleExpandedProjectId = filteredProjects.some((project) => project.id === expandedProjectId)
-    ? expandedProjectId
-    : null;
-  const useFiveCardLayout = filter === 'All' && filteredProjects.length === 5;
+function Projects() {
+  const ordered = [
+    ...projects.filter((p) => p.featured),
+    ...projects.filter((p) => !p.featured),
+  ];
 
   return (
     <section id="projects" className="section">
-      <h2>My Projects</h2>
+      <h2>Projects</h2>
       <p className="section-intro">
-        Curated work samples (5 projects) with case-study context: problem, action, and measurable result.
+        A focused selection of real work — AI systems and shipped apps end to end.
       </p>
 
-      <div className="filter-tabs">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            className={`filter-btn ${filter === cat ? 'active' : ''}`}
-            onClick={() => onFilterChange(cat)}
+      <div className="grid projects-grid">
+        {ordered.map((project, idx) => (
+          <div
+            className={`card project-card ${project.featured ? 'featured-card bento-wide' : ''}`}
+            key={project.id}
           >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      <div className={`grid projects-grid ${useFiveCardLayout ? 'projects-grid-five' : ''}`}>
-        {filteredProjects.map((project) => (
-          <div className={`card project-card ${project.featured ? 'featured-card' : ''}`} key={project.id}>
+            <span className="project-index" aria-hidden="true">
+              {String(idx + 1).padStart(2, "0")}
+            </span>
             <div className="card-header">
               <h4>{project.title}</h4>
               {project.featured && <span className="featured-badge">Featured</span>}
             </div>
-            <p className="project-role"><strong>Role:</strong> {project.role}</p>
-
-            <p className="project-meta problem-text">
-              <strong>Problem:</strong> {project.why}
-            </p>
-
-            <div className="project-details">
-              <p className="project-meta">
-                <strong>Solution:</strong> {project.how}
-              </p>
-              <p className="project-meta impact-text">
-                <strong>Impact:</strong> {project.impact}
-              </p>
-              <p className="project-metric">
-                <strong>Evidence:</strong> {project.metric}
-              </p>
-              <button
-                className="case-toggle"
-                onClick={() =>
-                  setExpandedProjectId((prev) => (prev === project.id ? null : project.id))
-                }
-                aria-expanded={visibleExpandedProjectId === project.id}
-                aria-controls={`case-study-${project.id}`}
-              >
-                {visibleExpandedProjectId === project.id ? 'Hide Case Study' : 'Show Case Study'}
-              </button>
-              <div
-                id={`case-study-${project.id}`}
-                className={`case-study ${visibleExpandedProjectId === project.id ? 'open' : ''}`}
-              >
-                <p><strong>Situation:</strong> {project.why}</p>
-                <p><strong>Task:</strong> Deliver a reliable, outcome-focused solution as {project.role}.</p>
-                <p><strong>Action:</strong> {project.how}</p>
-                <p><strong>Result:</strong> {project.impact}</p>
-              </div>
-
-              <div className="tech-stack">
-                {project.tech.map((t, i) => (
-                  <span key={i} className="tech-tag">
-                    {t}
-                  </span>
-                ))}
-              </div>
+            <p className="project-desc">{project.description}</p>
+            <div className="tech-stack">
+              {project.tech.map((t, i) => (
+                <span key={i} className="tech-tag">
+                  {t}
+                </span>
+              ))}
             </div>
-
             <div className="project-links">
               {project.link && project.link !== "#" && (
                 <a
@@ -92,7 +42,6 @@ function Projects({ activeFilter = 'All', onFilterChange = () => {} }) {
                   rel="noopener noreferrer"
                   className="project-link live-link"
                 >
-                  <span className="live-dot"></span>
                   Live Demo
                 </a>
               )}
@@ -103,7 +52,7 @@ function Projects({ activeFilter = 'All', onFilterChange = () => {} }) {
                   rel="noopener noreferrer"
                   className="project-link github-link"
                 >
-                  GitHub Link
+                  GitHub
                 </a>
               )}
             </div>

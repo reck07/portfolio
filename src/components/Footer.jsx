@@ -1,12 +1,14 @@
 import Socials from "./Socials";
 
 function Footer() {
+  const year = new Date().getFullYear();
   return (
     <footer className="footer">
       <div className="footer-content">
         <div className="footer-column">
           <h3>Location</h3>
           <p>Mumbai, Maharashtra, India</p>
+          <p>Open to Remote &amp; Relocation</p>
         </div>
         <div className="footer-column">
           <h3>Contact</h3>
@@ -19,7 +21,7 @@ function Footer() {
         </div>
       </div>
       <div className="footer-copyright">
-        <p>(c) 2026 MD Abdul Haseeb Sagri. All rights reserved.</p>
+        <p>&copy; {year} MD Abdul Haseeb Sagri. All rights reserved.</p>
       </div>
     </footer>
   );
