@@ -1,67 +1,159 @@
-import { education, certifications } from './projectsData.js';
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 const journey = [
   {
-    year: "2022",
-    title: "Started BE in Computer Science",
-    detail: "Began my degree at PDA College of Engineering, laying strong foundations in Python, SQL, and data structures.",
+    year: "2023–24",
+    title: "IoT and Automation Intern",
+    org: "GTTC Kalaburagi",
+    detail: "Built sensor-based automation workflows. Grade A.",
   },
   {
-    year: "2023",
-    title: "First Internship — IoT Automation",
-    detail: "At Government Tool Room, designed IoT-based automation workflows with real-time sensor monitoring.",
-  },
-  {
-    year: "2024",
-    title: "Cloud Engineering Internship",
-    detail: "At Rooman Technologies, deployed scalable cloud apps using IBM technologies and AWS architecture.",
+    year: "2024–25",
+    title: "Cloud and DevOps Intern",
+    org: "Rooman Technologies",
+    detail: "Built a backup and recovery system on IBM Cloud in a team of four.",
   },
   {
     year: "2025",
-    title: "Graduated & Built AI Systems",
-    detail: "Graduated from VTU and built my Smart Farming ML system — 90% crop prediction accuracy.",
+    title: "B.E. Computer Science and Design",
+    org: "PDA College of Engineering",
   },
   {
-    year: "2026",
-    title: "Currently Building",
-    detail: "Publishing the Kitab notebook app for Android and Web, and exploring deeper AI automation.",
+    year: "2025",
+    title: "Python Full Stack Training",
+    org: "QSpiders, Mumbai",
+  },
+  {
+    year: "2025–26",
+    title: "Freelance Developer",
+    org: "Client web and ML projects",
+  },
+  {
+    year: "2026–now",
+    title: "Analyst",
+    org: "eClerx Services, Mumbai",
+    detail: "Data cleaning, validation, Excel and Power BI dashboards, MIS reports.",
+    current: true,
   },
 ];
 
 function Journey() {
+  const listRef = useRef(null);
+  const dotRefs = useRef([]);
+  const [line, setLine] = useState({ path: "", width: 0, height: 0 });
+
+  // Draw a wobbly hand-drawn line through the measured centres of the year dots.
+  const measure = useCallback(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const box = list.getBoundingClientRect();
+    const dots = dotRefs.current.filter(Boolean);
+    if (dots.length < 2 || box.width === 0) return;
+
+    const points = dots.map((dot) => {
+      const rect = dot.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2 - box.left,
+        y: rect.top + rect.height / 2 - box.top,
+      };
+    });
+
+    let path = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+    for (let i = 1; i < points.length; i += 1) {
+      const from = points[i - 1];
+      const to = points[i];
+      const dy = to.y - from.y;
+      const sway = i % 2 === 0 ? 15 : -15;
+      const c1x = from.x + sway;
+      const c1y = from.y + dy * 0.3;
+      const c2x = to.x - sway;
+      const c2y = from.y + dy * 0.7;
+      path += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${to.x.toFixed(1)} ${to.y.toFixed(1)}`;
+    }
+
+    setLine({ path, width: box.width, height: box.height });
+  }, []);
+
+  useLayoutEffect(() => {
+    measure();
+
+    const list = listRef.current;
+    if (!list) return undefined;
+
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+
+    let observer;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(schedule);
+      observer.observe(list);
+    }
+    window.addEventListener("resize", schedule);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(schedule).catch(() => {});
+    }
+
+    return () => {
+      cancelAnimationFrame(frame);
+      if (observer) observer.disconnect();
+      window.removeEventListener("resize", schedule);
+    };
+  }, [measure]);
+
   return (
-    <section id="journey" className="section">
-      <h2>My Journey</h2>
-      <p className="section-intro">
-        From engineering student to building real AI-powered products.
-      </p>
-      <div className="journey-list">
-        {journey.map((item, index) => (
-          <div key={index} className="journey-row">
-            <span className="journey-year">{item.year}</span>
-            <div className="journey-card">
-              <h3 className="journey-title">{item.title}</h3>
-              <p className="journey-detail">{item.detail}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="journey-education">
-        {education.map((edu, index) => (
-          <div key={index} className="education-card">
-            <h3 className="education-degree">{edu.degree}</h3>
-            <p className="education-school">{edu.school}</p>
-            <p className="education-year">{edu.year}</p>
-          </div>
-        ))}
-      </div>
-      <div className="certifications-panel">
-        <h3 className="certifications-title">Certifications</h3>
-        <div className="skills-list certifications-list">
-          {certifications.map((cert) => (
-            <span key={cert} className="skill-badge">{cert}</span>
+    <section id="journey" className="section journey" aria-labelledby="journey-title">
+      <div className="container">
+        <span className="eyebrow">Journey</span>
+        <h2 id="journey-title" className="section-title">
+          My walk and growth.
+        </h2>
+        <p className="section-lead">
+          Oldest first — the internships, training and roles that shaped how I build.
+        </p>
+
+        <ol className="timeline" ref={listRef}>
+          {line.path && (
+            <svg
+              className="timeline-line"
+              width={line.width}
+              height={line.height}
+              viewBox={`0 0 ${line.width} ${line.height}`}
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d={line.path} stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+
+          {journey.map((item, index) => (
+            <li key={`${item.year}-${item.title}`} className={`timeline-item ${item.current ? "is-current" : ""}`}>
+              <span className="timeline-year timeline-year--desktop">{item.year}</span>
+
+              <span className="timeline-rail" aria-hidden="true">
+                <span
+                  className="timeline-dot"
+                  ref={(node) => {
+                    dotRefs.current[index] = node;
+                  }}
+                />
+              </span>
+
+              <div className="timeline-content">
+                <span className="timeline-year timeline-year--mobile">{item.year}</span>
+                <h3 className="timeline-title">
+                  {item.title}
+                  {item.current && <span className="timeline-now">Now</span>}
+                </h3>
+                <p className="timeline-org">{item.org}</p>
+                {item.detail && <p className="timeline-detail">{item.detail}</p>}
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

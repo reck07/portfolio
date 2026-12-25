@@ -1,75 +1,78 @@
-import { useState } from "react";
-import Socials from "./Socials";
+import { EMAIL, PHONE, RESUME_URL, SOCIAL_LINKS } from "../data";
+
+function Spark() {
+  return (
+    <svg className="contact-star" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path d="M50 2c4 30 18 44 48 48-30 4-44 18-48 48-4-30-18-44-48-48 30-4 44-18 48-48Z" fill="currentColor" />
+    </svg>
+  );
+}
 
 function Contact() {
-  const [copiedField, setCopiedField] = useState('');
-  const email = "abdulhaseebsagri@gmail.com";
-  const phone = "+91 9035711448";
-
-  const copyValue = async (value, field) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-      setTimeout(() => setCopiedField(''), 2000);
-    } catch {
-      setCopiedField('');
-    }
-  };
+  const year = new Date().getFullYear();
 
   return (
-    <section id="contact" className="section cta-section">
-      <h2 className="contact-title">Let's Build Something Meaningful.</h2>
-      <p className="contact-subtitle">
-        Open for Full Stack and AI/ML opportunities — remote &amp; relocation friendly.
-      </p>
-      <div className="contact-container">
-        <a
-          href={`mailto:${email}`}
-          className="btn-primary contact-email-btn"
-        >
-          Email Me
-        </a>
-        <div className="contact-socials">
-          <Socials className="social-links-inline" />
+    <section id="contact" className="section contact" aria-labelledby="contact-title">
+      <div className="container">
+        <div className="contact-top">
+          <span className="eyebrow">Contact</span>
+          <span className="contact-status">
+            <i aria-hidden="true" />
+            Open to remote &amp; relocation
+          </span>
         </div>
-        <div className="copy-actions">
-          <div className="copy-email-wrapper">
-            <p
-              className="copy-email-text"
-              onClick={() => copyValue(email, 'email')}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  copyValue(email, 'email');
-                }
-              }}
-              title="Click to copy email"
-              role="button"
-              tabIndex={0}
-            >
-              {email}
-            </p>
-            <div className={`copy-tooltip ${copiedField === 'email' ? "visible" : ""}`}>Email copied!</div>
+
+        <h2 id="contact-title" className="contact-title">
+          Let&rsquo;s work
+          <span className="contact-title-second">
+            together
+            <Spark />
+          </span>
+        </h2>
+
+        <div className="contact-body">
+          <div>
+            <span className="contact-label">Drop me a line</span>
+            <a className="contact-email" href={`mailto:${EMAIL}`}>
+              {EMAIL}
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a className="contact-phone" href="tel:+919035711448">
+              {PHONE}
+            </a>
           </div>
-          <div className="copy-email-wrapper">
-            <p
-              className="copy-email-text"
-              onClick={() => copyValue(phone, 'phone')}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  copyValue(phone, 'phone');
-                }
-              }}
-              title="Click to copy phone"
-              role="button"
-              tabIndex={0}
-            >
-              {phone}
+
+          <div>
+            <p className="contact-note">
+              Data Analyst at eClerx. Python, ML and app builder. Based in New Panvel, Mumbai —
+              open to remote and relocation, including Europe.
             </p>
-            <div className={`copy-tooltip ${copiedField === 'phone' ? "visible" : ""}`}>Phone copied!</div>
+            <a className="pill pill-lime contact-resume" href={RESUME_URL} download>
+              Download resume <span aria-hidden="true">↓</span>
+            </a>
           </div>
         </div>
+
+        <div className="contact-links">
+          <span className="contact-label">Elsewhere</span>
+          <ul className="contact-socials">
+            {SOCIAL_LINKS.map((link) => (
+              <li key={link.label}>
+                <a href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <footer className="site-footer">
+          <p>© {year} MD Abdul Haseeb Sagri</p>
+          <p>New Panvel, Mumbai · India</p>
+          <a href="#hero">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
+        </footer>
       </div>
     </section>
   );

@@ -26,7 +26,7 @@ export const projects = [
     description: "Speech-to-text pipeline with grammar correction that turns audio into cleaned, structured Excel — cutting manual data-entry time from hours to minutes.",
     tech: ["Python", "SpeechRecognition", "Pandas", "Streamlit"],
     link: "",
-    github: "https://github.com/reck07/AI-Powered-Data-Entry-Agent.",
+    github: "https://github.com/reck07/AI-Powered-Data-Entry-Agent",
   },
   {
     id: 4,
@@ -85,20 +85,19 @@ export const coreStrengths = [
 
 export const testimonials = [
   {
-    text: "Abdul approaches problems patiently and focuses on building stable solutions.",
-    author: "Internship Supervisor"
-  },
-  {
-    text: "He shows strong willingness to learn and adapt to new technologies.",
-    author: "Project Mentor"
-  },
-  {
-    text: "Delivered the IoT prototype ahead of schedule with excellent documentation.",
-    author: "Team Lead"
+    text: "Testimonials will be added once real names and roles are available.",
+    author: ""
   }
 ];
 
 export const experience = [
+  {
+    role: "Analyst",
+    company: "eClerx Services Ltd.",
+    duration: "2026 – Present",
+    location: "Mumbai, India",
+    description: "ETL-style data extraction, data cleaning/validation, Power BI dashboards, and monthly MIS/KPI reporting."
+  },
   {
     role: "Intern",
     company: "Rooman Technologies",
@@ -108,7 +107,7 @@ export const experience = [
   },
   {
     role: "Intern",
-    company: "GOVERNMENT TOOL ROOM AND TRAINING CENTRE",
+    company: "Government Tool Room and Training Centre",
     duration: "November 2023 - January 2024",
     location: "Karnataka, India",
     description: "Designed and implemented IoT-based automation workflows. Integrated real-time sensor data streams to monitor system health, improving operational efficiency by 15%."
@@ -118,12 +117,12 @@ export const experience = [
 export const education = [
   {
     degree: "Bachelor of Engineering - BE, Computer Science",
-    school: "P D A College of Engineering, GULBARGA",
+    school: "P D A College of Engineering, Gulbarga",
     year: "Feb 2022 - June 2025"
   },
   {
     degree: "Pre-University Course (PUC) - Science",
-    school: "Al Sharay college",
+    school: "Al Sharay College",
     year: "2020 - 2021"
   }
 ];
