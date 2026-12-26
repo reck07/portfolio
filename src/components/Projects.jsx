@@ -18,9 +18,9 @@ const showcaseProjects = [
     tab: "Money Manager",
     title: "Money Manager",
     badge: "Web App",
-    what: "A money tracker with Excel and Power BI style calculations in a web app.",
-    how: "Rebuilt spreadsheet logic as clean app logic, debugged with AI help.",
-    tech: ["Excel logic", "Power BI style", "Web app"],
+    what: "A browser-based tracker for monthly income, expenses and assets, with a 6-month trend.",
+    how: "JavaScript, Supabase and Excel export. Savings rate, category share, average spend per day, top category and a recurring-category note; no statistical anomaly model.",
+    tech: ["JavaScript", "Supabase", "SQL", "Excel export"],
     live: "https://reck07-moneymanager.vercel.app/",
     code: null,
   },
@@ -41,7 +41,7 @@ const showcaseProjects = [
     title: "Smart Farming — Crop Recommendation",
     badge: "Machine Learning · Flask",
     what: "Suggests a crop from soil and weather values, to help with crop choice.",
-    how: "Random Forest, Flask. 90% accuracy on 2,200+ samples.",
+    how: "Random Forest, Flask. 99.3% accuracy (437/440) on the held-out 20% split; majority baseline 2.5%, logistic regression 96.4%; 2,200-row dataset.",
     tech: ["Python", "Scikit-learn", "Random Forest", "Flask"],
     live: null,
     code: "https://github.com/reck07/Crop_recommendation_System",
@@ -57,7 +57,7 @@ const moreProjects = [
   },
   {
     title: "NSE Stock Analysis",
-    description: "Finds late-day volume spikes and calculates VWAP.",
+    description: "Finds late-day volume spikes and compares price with the 30-min VWAP.",
     href: "https://github.com/reck07/Nse-stock-analysis",
     kind: "Code",
   },
@@ -192,7 +192,7 @@ function Projects() {
                   <div className="model-result">
                     <span className="model-result-label">Predicted crop</span>
                     <span className="model-result-value">rice</span>
-                    <span className="model-result-meta">Random Forest · 90% accuracy</span>
+                    <span className="model-result-meta">Random Forest · 99.3% hold-out accuracy</span>
                   </div>
                 </div>
               )}

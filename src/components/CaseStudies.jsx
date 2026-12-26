@@ -7,80 +7,86 @@ const cases = [
     subtitle:
       "Turning a raw ticket extract into a daily risk list: which queues will miss first-response SLA in the next four hours, and where should agents be rebalanced today?",
     dataset:
-      "Self-directed case study on a 12,480-ticket synthetic service-desk extract — 6 queues, 30 days. No employer or client data.",
+      "Self-directed case study on a 12,480-ticket synthetic service-desk extract — 6 queues, 30 days, fixed 18 Mar 2026 09:42 IST snapshot. No employer or client data. Repo holds the generator, SQL and dashboard.",
     dashboard: "/work/cs-sla-dashboard.png",
     dashboardAlt:
-      "SLA dashboard sample: 92.4% SLA attainment, 1,284 open tickets, 61 at risk within 4 hours, a daily created-versus-resolved chart, and a queue risk table led by Billing.",
+      "SLA dashboard sample: 92.0% SLA attainment, 1,284 open tickets, 53 at risk within 4 hours, 13 already breached, a daily created-versus-resolved chart, and a queue risk table led by Billing with 27 at risk.",
     dashboardCaption:
-      "Dashboard screenshot from the portfolio demo build — metrics computed on the synthetic extract.",
-    tools: ["SQL", "Power BI", "DAX", "Power Query"],
+      "HTML/CSS dashboard demo rendered from the repo — not a native Power BI report. Every metric comes from running the MySQL 8 queries on the synthetic extract.",
+    repo: "https://github.com/reck07/sla-triage-case-study",
+    tools: ["SQL (MySQL 8)", "Data-quality gates", "Dashboard design"],
     kpis: [
-      { value: "92.4%", label: "SLA attainment" },
+      { value: "92.0%", label: "SLA attainment" },
       { value: "1,284", label: "Open backlog" },
-      { value: "61", label: "At risk < 4h" },
-      { value: "2.8h", label: "Avg first response" },
+      { value: "53", label: "At risk < 4h" },
+      { value: "3.9h", label: "Avg first response" },
     ],
     questions: [
-      "Which queues hold the highest share of open tickets inside the 4-hour breach window?",
+      "Which queues hold the highest share of open tickets inside the 4-hour breach window, once breached tickets are separated out?",
       "Which single ticket is most urgent in each queue, and when does it breach?",
-      "Did the morning extract reconcile and pass freshness checks before the dashboard refreshed?",
+      "Did the extract reconcile against raw rows and pass duplicate, dimension and timestamp checks before the fixed snapshot loaded?",
     ],
     findings: [
-      "Billing holds 24 of the 61 tickets at risk of breaching within 4 hours — 39% of the risk on 22% of the open backlog. Its most urgent ticket breaches in 0.6 hours.",
-      "Recommendation: move two agents from General and Complaints to Billing for the 12:00–16:00 window, then re-run the risk list at 15:00. SLA attainment was 92.4% for the month; the daily gate is whether that holds during the afternoon peak.",
+      "At the 18 Mar 2026 09:42 IST snapshot, Billing held 27 of the 53 unresponded tickets at risk within 4 hours — 50.9% of the risk from 40.7% of unresponded tickets. Its next ticket (T0012351) had 0.2 hours left.",
+      "13 unresponded tickets had already breached and were kept separate from the at-risk list. Over the last 14 full days, created tickets outpaced resolved by 1,065 (456.6 vs 380.6 a day). Recommendation: clear the breached tickets first, move agents to Billing before its next breach, then re-run the same fixed-snapshot query; monthly SLA attainment was 92.0%.",
     ],
     sqlTitle: "Open-ticket SLA risk by queue",
-    sql: `-- Open tickets whose first-response SLA is still running
-with open_tickets as (
+    sql: `-- Unresponded open tickets vs a fixed snapshot (no now()).
+-- Breached tickets are separate and excluded from the next-breach pick.
+with params as (
+    select cast('2026-03-18 09:42:00' as datetime) as as_of
+),
+unresponded as (
     select
         t.ticket_id,
         q.queue_name,
         t.created_at,
-        timestampdiff(minute, t.created_at, now()) / 60 as age_hrs,
+        timestampdiff(minute, t.created_at, p.as_of) / 60 as age_hrs,
         timestampdiff(
             minute,
-            now(),
+            p.as_of,
             date_add(t.created_at, interval q.sla_first_response_hrs hour)
         ) / 60 as hrs_left
     from fact_tickets t
     join dim_queue q on q.queue_id = t.queue_id
-    where t.first_response_at is null
-      and t.status != 'CLOSED'
+    cross join params p
+    where t.status in ('OPEN', 'PENDING')
+      and t.first_response_at is null
 ),
 ranked as (
     select
-        o.*,
+        u.*,
         row_number() over (
-            partition by queue_name
+            partition by queue_name, case when hrs_left >= 0 then 1 else 0 end
             order by hrs_left
         ) as rn
-    from open_tickets o
+    from unresponded u
 )
 select
     queue_name,
-    count(*) as open_tickets,
-    sum(hrs_left < 4) as at_risk_4h,
+    count(*) as unresponded,
+    sum(hrs_left < 0) as breached,
+    sum(hrs_left >= 0 and hrs_left < 4) as at_risk_4h,
     round(avg(age_hrs), 1) as avg_age_hrs,
-    round(100 * avg(hrs_left < 4), 1) as pct_at_risk,
-    max(case when rn = 1 then ticket_id end) as most_urgent_ticket,
-    round(max(case when rn = 1 then hrs_left end), 1) as next_breach_hrs
+    max(case when hrs_left >= 0 and rn = 1 then ticket_id end) as next_ticket,
+    round(max(case when hrs_left >= 0 and rn = 1 then hrs_left end), 1) as next_breach_hrs
 from ranked
 group by queue_name
-order by pct_at_risk desc;`,
+order by at_risk_4h desc, next_breach_hrs;`,
     dq: [
       {
         check: "Duplicate keys",
-        rule: "ROW_NUMBER() over ticket_id > 1",
+        rule: "ticket_id appears more than once in stg_tickets_raw",
         result: "84 duplicate rows quarantined (0.7%). None reached the dashboard.",
       },
       {
         check: "Null / unknown dimensions",
-        rule: "queue_id IS NULL OR priority not in allowed list",
+        rule: "queue_id or agent_id missing / not in dimension; priority or status outside the allowed list",
         result: "37 rows rejected (0.3%); row IDs sent back to the source team.",
       },
       {
         check: "Impossible timestamps",
-        rule: "first_response_at < created_at OR resolved_at < first_response_at",
+        rule: "created_at missing, or first_response / resolved before created; resolved before first response",
         result: "19 tickets flagged and excluded from SLA maths.",
       },
       {
@@ -94,34 +100,35 @@ order by pct_at_risk desc;`,
     id: "cashflow",
     index: "02",
     domain: "Consumer finance analytics · Personal ledger",
-    title: "Cash-flow cohorts & spend-anomaly rules",
+    title: "Savings trend & spend-anomaly rules",
     subtitle:
-      "Moving a monthly money tracker from totals to behaviour: which categories are creeping, which cohorts save, and which transactions need a human check before they distort the numbers.",
+      "Moving a monthly money tracker from totals to behaviour: why the savings rate slides through the year, which categories are creeping up, and which transactions need a human check before they distort the numbers.",
     dataset:
-      "Self-directed case study on an 11,640-transaction synthetic ledger — 12 months, 4 account types. No real user or client data.",
+      "Self-directed case study on an 11,626-transaction synthetic ledger loaded from an 11,640-row raw extract — 12 months (Jan–Dec 2026), 4 account types. No real user or client data. Repo holds the generator, SQL and dashboard.",
     dashboard: "/work/cs-cashflow-dashboard.png",
     dashboardAlt:
-      "Cash-flow dashboard sample: ₹1,42,850 net saved, 18.6% median savings rate, ₹19,400 monthly recurring spend, 42 flagged transactions, a monthly savings-rate trend, category creep bars and a review queue.",
+      "Cash-flow dashboard sample: ₹2,97,462 net saved in 2026, 19.7% median savings rate, December savings rate 16.0%, 35 flagged transactions worth ₹3,462, a monthly savings-rate chart, category-creep table and review queue.",
     dashboardCaption:
-      "Dashboard screenshot from the portfolio demo build — metrics computed on the synthetic ledger.",
-    tools: ["SQL", "Power BI", "DAX", "Python", "pandas"],
+      "HTML/CSS dashboard demo rendered from the repo — not a native Power BI report. Every metric comes from running the MySQL 8 queries on the synthetic ledger.",
+    repo: "https://github.com/reck07/cashflow-anomaly-case-study",
+    tools: ["SQL (MySQL 8)", "Data-quality gates", "Dashboard design"],
     kpis: [
-      { value: "₹1,42,850", label: "Net saved YTD" },
-      { value: "18.6%", label: "Median savings rate" },
-      { value: "₹19,400", label: "Recurring / month" },
-      { value: "42", label: "Flags to review" },
+      { value: "₹2,97,462", label: "Net saved · 2026" },
+      { value: "19.7%", label: "Median savings rate" },
+      { value: "16.0%", label: "Dec savings rate" },
+      { value: "35", label: "Flags to review" },
     ],
     questions: [
-      "Which spending categories are creeping up month over month, after smoothing with a 3-month average?",
-      "Which income-band cohorts save consistently, and where does the gap come from?",
-      "Which transactions look like duplicate imports or spend outliers that a human should verify?",
+      "Which spending categories are creeping up month over month, after smoothing with a 3-month rolling average?",
+      "Is the savings rate holding up through 2026, and when does it start to slide?",
+      "Which transactions look like possible duplicate payments or spend outliers that a human should verify?",
     ],
     findings: [
-      "Savings held at a 18.6% median, but variable spend is doing the damage: Food delivery rose 18.4% month over month and eight recurring price jumps add ₹6,900 a month, while fixed costs stayed flat. The top income-band cohort saves 27.9% versus 11.2% in the lowest band.",
-      "The 42 flags (₹66,740) are a review queue, not automatic deletions: 23 duplicate candidates, 11 spend outliers and 8 recurring jumps. Recommendation: clear the queue first, then cap food delivery and renegotiate the eight recurring charges.",
+      "Median monthly savings rate was 19.7%, but it slid from 24.1% in January to 16.0% in December. December income was ₹1,25,800 versus ₹1,25,200 in January, while outflow rose 11.2% to ₹1,05,718.91 — led by Food Delivery (+16.9% MoM), Shopping (+13.2%) and Subscriptions (+9.2%). Transport fell 3.6%.",
+      "35 flags worth ₹3,462.19 form a review queue, not auto-deletions: 24 possible duplicate payments (₹1,214.60) and 11 spend outliers above 3× the category-month average (₹2,247.59). Recommendation: verify the duplicates first, then review the December Food Delivery jump and the 11 outliers before trusting category totals.",
     ],
-    sqlTitle: "Spend creep + anomaly rules",
-    sql: `-- Spend by category per month, with MoM change and 3-month rolling avg
+    sqlTitle: "Category creep + review flags",
+    sql: `-- Category spend per month with MoM change and a 3-month rolling avg
 with monthly as (
     select
         c.category_name,
@@ -130,6 +137,7 @@ with monthly as (
     from fact_transactions t
     join dim_category c on c.category_id = t.category_id
     where t.direction = 'OUT'
+      and c.category_name <> 'Uncategorised'
     group by c.category_name, date_format(t.txn_date, '%Y-%m')
 ),
 trend as (
@@ -148,29 +156,31 @@ trend as (
 select
     category_name,
     ym,
-    spend,
+    round(spend, 2) as spend,
     round(avg_3m, 0) as rolling_avg_3m,
     round(100 * (spend - prev_spend) / nullif(prev_spend, 0), 1) as mom_pct
 from trend
+where ym = '2026-12'
 order by mom_pct desc;
 
--- Flags to review: possible duplicate payment or outlier vs category-month avg
+-- Review queue: possible duplicates or spend above 3x category-month avg
 with ranked as (
     select
-        txn_id,
-        account_id,
-        txn_date,
-        amount,
-        merchant_norm,
+        t.txn_id,
+        t.account_id,
+        t.category_id,
+        t.txn_date,
+        t.amount,
+        t.merchant_norm,
         row_number() over (
-            partition by account_id, txn_date, amount, merchant_norm
-            order by txn_id
+            partition by t.account_id, t.txn_date, t.amount, t.merchant_norm
+            order by t.txn_id
         ) as rn,
-        avg(amount) over (
-            partition by category_id, date_format(txn_date, '%Y-%m')
+        avg(t.amount) over (
+            partition by t.category_id, date_format(t.txn_date, '%Y-%m')
         ) as cat_month_avg
-    from fact_transactions
-    where direction = 'OUT'
+    from fact_transactions t
+    where t.direction = 'OUT'
 )
 select
     txn_id,
@@ -180,28 +190,31 @@ select
     case when rn > 1 then 'possible duplicate' else 'spend outlier' end as flag
 from ranked
 where rn > 1
-   or amount > 3 * cat_month_avg
+   or (
+       amount > 3 * cat_month_avg
+       and category_id <> (select category_id from dim_category where category_name = 'Uncategorised')
+   )
 order by flag, amount desc;`,
     dq: [
       {
-        check: "Duplicate payments",
-        rule: "Same account + date + amount + merchant, ranked with ROW_NUMBER()",
-        result: "23 candidates flagged for review, not auto-deleted (₹18,240).",
+        check: "Possible duplicate payments",
+        rule: "ROW_NUMBER() over account + date + amount + merchant; flag rn > 1",
+        result: "24 candidates for review, never auto-deleted (₹1,214.60).",
       },
       {
         check: "Category integrity",
-        rule: "category_id missing OR spend_type not mapped",
-        result: "0.8% of rows routed to “Uncategorised” before aggregates.",
+        rule: "Missing raw category mapped to Uncategorised; excluded from creep and outlier rules",
+        result: "93 rows (0.8% of loaded transactions) mapped to Uncategorised; kept in totals, skipped by category rules.",
       },
       {
         check: "Import parse failures",
-        rule: "raw_amount not numeric OR txn_date outside statement period",
-        result: "14 rows held in the parse log; balances still tie.",
+        rule: "raw_date not a valid YYYY-MM-DD or raw_amount not a plain decimal",
+        result: "14 staging rows held back (0.1% of raw); they never reach fact_transactions.",
       },
       {
-        check: "Balance tie-out",
-        rule: "opening + Σ inflow − Σ outflow = closing, per account",
-        result: "0 mismatches across 4 accounts after 2 corrections.",
+        check: "Row reconciliation",
+        rule: "raw rows = loaded rows + parse failures",
+        result: "11,640 = 11,626 + 14. Zero unresolved rows.",
       },
     ],
   },
@@ -381,13 +394,24 @@ function CaseStudy({ study }) {
           </h3>
           <p className="case-domain">{study.domain}</p>
         </div>
-        <ul className="case-tools" aria-label={`Tools used in ${study.title}`}>
-          {study.tools.map((tool) => (
-            <li key={tool} className="work-tool">
-              {tool}
-            </li>
-          ))}
-        </ul>
+        <div className="case-side">
+          <ul className="case-tools" aria-label={`Tools used in ${study.title}`}>
+            {study.tools.map((tool) => (
+              <li key={tool} className="work-tool">
+                {tool}
+              </li>
+            ))}
+          </ul>
+          <a
+            className="case-repo"
+            href={study.repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open the ${study.title} repository on GitHub: data generator, SQL and dashboard (opens in a new tab)`}
+          >
+            GitHub repo · generator + SQL + dashboard <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </header>
 
       <p className="case-sub">{study.subtitle}</p>
@@ -486,12 +510,15 @@ function CaseStudies() {
           <div>
             <span className="eyebrow">BI &amp; SQL case studies</span>
             <h2 id="cases-title" className="section-title">
-              SQL + Power BI, end to end.
+              SQL + dashboard, end to end.
             </h2>
           </div>
           <p className="cases-lead">
             Two self-directed analytics projects on synthetic data — business question, schema, SQL,
-            data-quality gates, dashboard and finding. No employer or client data is used.
+            data-quality gates, dashboard demo and finding. Each GitHub repo holds the generator, SQL,
+            dashboard build and screenshot; every metric comes from actually running them. No employer or
+            client data, and no native Power BI (.pbix) file is claimed — both dashboards are HTML/CSS
+            demo builds.
           </p>
         </div>
 

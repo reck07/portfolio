@@ -14,7 +14,7 @@ export const projects = [
     title: "Smart Farming — Crop Recommendation",
     category: "AI & Automation",
     featured: true,
-    description: "Predicts the optimal crop from soil chemistry with 90% accuracy via a Flask REST API.",
+    description: "Predicts the optimal crop from soil chemistry; 99.3% accuracy (437/440) on the held-out 20% split of the 2,200-row dataset via a Flask REST API.",
     tech: ["Python", "Scikit-learn", "Flask", "Joblib"],
     link: "",
     github: "https://github.com/reck07/Crop_recommendation_System",
@@ -32,7 +32,7 @@ export const projects = [
     id: 4,
     title: "NSE Stock Analysis",
     category: "AI & Automation",
-    description: "Detects late-session volume spikes and computes VWAP to signal big-player activity.",
+    description: "Detects late-session volume spikes and compares price with the 30-min VWAP.",
     tech: ["Python", "yfinance", "Pandas"],
     link: "",
     github: "https://github.com/reck07/Nse-stock-analysis",
@@ -96,7 +96,7 @@ export const experience = [
     company: "eClerx Services Ltd.",
     duration: "2026 – Present",
     location: "Mumbai, India",
-    description: "ETL-style data extraction, data cleaning/validation, Power BI dashboards, and monthly MIS/KPI reporting."
+    description: "Clean and validate data for reporting; build Excel and Power BI reports and MIS updates."
   },
   {
     role: "Intern",

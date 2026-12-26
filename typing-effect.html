@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Typing Effect with Background Video</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0f;
+      color: #e0e0e8;
+    }
+
+    .video-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .video-bg video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.35) satur(0.8);
+    }
+
+    .video-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.6) 100%);
+    }
+
+    .video-bg-grid {
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.03) 0, transparent 50%),
+        radial-gradient(circle at 70% 80%, rgba(255,255,255,0.03) 0, transparent 50%);
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .line {
+      text-align: center;
+      user-select: none;
+    }
+
+    .line .cursor {
+      display: inline-block;
+      margin-left: 2px;
+      animation: blink 0.7s step-end infinite;
+      color: #00d4aa;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .line span {
+      color: #ff6b6b;
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .cursor { animation: none; opacity: 1; }
+      .line span { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background video -->
+  <div class="video-bg">
+    <video loop muted playsInline preload="auto">
+      <source src="/Video%20Project.mp4" type="video/mp4" />
+    </video>
+    <div class="video-bg-overlay" />
+    <div class="video-bg-grid" />
+  </div>
+
+  <!-- Typing content -->
+  <div class="content">
+    <p class="line">
+      I am a <span id="typed"></span><span class="cursor">|</span>
+    </p>
+  </div>
+
+  <script>
+    // The array of phrases to type
+    const words = [
+      "Data Analyst.",
+      "SQL & Power BI builder.",
+      "Python problem solver."
+    ];
+
+    const target = document.getElementById("typed");
+
+    // State variables
+    let wordIndex = 0;      // Which sentence we are on
+    let charIndex = 0;      // How many characters are currently shown
+    let isDeleting = false; // Direction: typing forward or backspacing
+    let startTime = Date.now();
+
+    // 1 minute = 60000 milliseconds
+    const ONE_MINUTE = 60000;
+
+    function typeLoop() {
+      // Check if we've exceeded 1 minute
+      const elapsed = Date.now() - startTime;
+      if (elapsed >= ONE_MINUTE) {
+        // Just show the last phrase and stop
+        target.textContent = words[words.length - 1];
+        return;
+      }
+
+      const currentWord = words[wordIndex];
+
+      if (!isDeleting) {
+        // Typing forward: add 1 character
+        charIndex++;
+        target.textContent = currentWord.slice(0, charIndex);
+
+        if (charIndex === currentWord.length) {
+          // Finished typing the full phrase — pause, then switch to deleting
+          isDeleting = true;
+          // Reduced pause from 1500ms to fit within 1 minute
+          setTimeout(typeLoop, 800);
+          return;
+        }
+        setTimeout(typeLoop, 80); // Speed per typed letter (ms)
+      } else {
+        // Backspacing: remove 1 character
+        charIndex--;
+        target.textContent = currentWord.slice(0, charIndex);
+
+        if (charIndex === 0) {
+          // Finished deleting — move to the next phrase
+          isDeleting = false;
+          wordIndex = (wordIndex + 1) % words.length;
+          // Brief breath before starting the next phrase
+          setTimeout(typeLoop, 300);
+          return;
+        }
+        setTimeout(typeLoop, 40); // Deleting is usually faster than typing
+      }
+    }
+
+    // Start the animation
+    typeLoop();
+  </script>
+</body>
+</html>

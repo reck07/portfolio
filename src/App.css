@@ -986,9 +986,18 @@ button {
   color: rgba(23, 20, 31, 0.66);
 }
 
+.case-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 100%;
+}
+
 .case-tools {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   padding-top: 6px;
 }
@@ -997,6 +1006,32 @@ button {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--cream);
+}
+
+.case-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.case-repo:hover {
+  background: var(--lime);
+}
+
+.case-repo:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .case-sub {
@@ -2421,6 +2456,14 @@ button {
   }
 
   /* Case studies: dashboard above, brief in two columns below it */
+  .case-side {
+    align-items: flex-start;
+  }
+
+  .case-tools {
+    justify-content: flex-start;
+  }
+
   .case-top {
     grid-template-columns: minmax(0, 1fr);
   }
