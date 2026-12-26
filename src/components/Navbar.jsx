@@ -3,6 +3,7 @@ import { RESUME_URL } from "../data";
 
 const links = [
   { label: "About", href: "#about" },
+  { label: "BI & SQL", href: "#case-studies" },
   { label: "Work", href: "#work" },
   { label: "Journey", href: "#journey" },
   { label: "TechBytez", href: "#techbytez" },
@@ -106,7 +107,7 @@ function Navbar() {
             ))}
             <a href="#contact" onClick={close}>
               <span className="mobile-nav-num" aria-hidden="true">
-                06
+                {String(links.length + 1).padStart(2, "0")}
               </span>
               Contact
             </a>
@@ -116,7 +117,7 @@ function Navbar() {
             <a className="pill pill-lime" href={RESUME_URL} download onClick={close}>
               Resume <span aria-hidden="true">↓</span>
             </a>
-            <p>Data Analyst at eClerx · New Panvel, Mumbai</p>
+            <p>Analyst at eClerx · New Panvel, Mumbai</p>
           </div>
         </div>
       )}

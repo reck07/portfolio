@@ -1,4 +1,4 @@
-export const RESUME_URL = "/Abdul_Haseeb_Sagri_Data_Analyst_CV.docx";
+export const RESUME_URL = "/Abdul_Haseeb_Sagri_Data_Analyst_CV.pdf";
 
 export const EMAIL = "AbdulHaseebSagri@gmail.com";
 export const PHONE = "+91 9035711448";
@@ -8,7 +8,6 @@ export const SOCIAL_LINKS = [
   { label: "GitHub", href: "https://github.com/reck07" },
   { label: "LeetCode", href: "https://leetcode.com/u/abdulhaseebthe" },
   { label: "X", href: "https://x.com/SagriHasee7509" },
-  { label: "Chess.com", href: "https://www.chess.com/member/the_reckoner07" },
 ];
 
 export const PROFILE_LINKS = [
@@ -28,10 +27,4 @@ export const PROFILE_LINKS = [
     external: true,
   },
   { label: "X", value: "x.com/SagriHasee7509", href: "https://x.com/SagriHasee7509", external: true },
-  {
-    label: "Chess.com",
-    value: "chess.com/member/the_reckoner07",
-    href: "https://www.chess.com/member/the_reckoner07",
-    external: true,
-  },
 ];

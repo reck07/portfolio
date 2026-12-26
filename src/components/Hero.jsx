@@ -40,7 +40,12 @@ function Hero() {
 
           <div className="hero-stage">
             <p className="hero-left">
-              Data Analyst <span>who builds.</span>
+              <span className="hero-role">Data Analyst</span>
+              <span className="hero-pipe" aria-hidden="true">|</span>
+              <span className="hero-spec">SQL, Excel, Power BI, Python</span>
+              <span className="hero-side">
+                Reporting automation &amp; analytics — app building on the side.
+              </span>
             </p>
 
             <button
@@ -121,7 +126,7 @@ function Hero() {
         </div>
 
         <div className="hero-meta">
-          <span>Data Analyst at eClerx</span>
+          <span>Analyst at eClerx · Open to Data Analyst roles</span>
           <span>New Panvel, Mumbai · Open to remote &amp; relocation</span>
         </div>
       </div>

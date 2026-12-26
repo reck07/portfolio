@@ -1,6 +1,7 @@
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
+import CaseStudies from "./components/CaseStudies";
 import Work from "./components/Work";
 import Journey from "./components/Journey";
 import TechBytez from "./components/TechBytez";
@@ -18,6 +19,7 @@ function App() {
       <main id="main">
         <Hero />
         <About />
+        <CaseStudies />
         <Work />
         <Journey />
         <TechBytez />

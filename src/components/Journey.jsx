@@ -29,10 +29,20 @@ const journey = [
     org: "Client web and ML projects",
   },
   {
-    year: "2026–now",
+    year: "2026–present",
     title: "Analyst",
     org: "eClerx Services, Mumbai",
-    detail: "Data cleaning, validation, Excel and Power BI dashboards, MIS reports.",
+    points: [
+      "Understand the question — confirm what is needed, the time period and the deadline with the manager or team",
+      "Get the data from databases with SQL, or collect Excel and CSV files",
+      "Clean it — remove duplicates, fix formats and handle missing or wrong values",
+      "Check it — match totals against the source so nothing is lost or double-counted",
+      "Analyse it with Pivot Tables, SQL or Python to compare groups and spot trends and unusual values",
+      "Visualise it — build charts or a Power BI dashboard that answers the question clearly",
+      "Report findings in simple words — what happened, why it probably happened and what to do next",
+      "Maintain daily or weekly MIS reports, fix errors and handle follow-up questions",
+    ],
+    nda: "Work details are limited due to confidentiality.",
     current: true,
   },
 ];
@@ -149,7 +159,15 @@ function Journey() {
                   {item.current && <span className="timeline-now">Now</span>}
                 </h3>
                 <p className="timeline-org">{item.org}</p>
+                {item.points && (
+                  <ul className="timeline-points">
+                    {item.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
                 {item.detail && <p className="timeline-detail">{item.detail}</p>}
+                {item.nda && <p className="timeline-nda">{item.nda}</p>}
               </div>
             </li>
           ))}

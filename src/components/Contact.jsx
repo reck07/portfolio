@@ -44,8 +44,9 @@ function Contact() {
 
           <div>
             <p className="contact-note">
-              Data Analyst at eClerx. Python, ML and app builder. Based in New Panvel, Mumbai —
-              open to remote and relocation, including Europe.
+              Analyst at eClerx — SQL, Excel, Power BI and Python for validated reporting and
+              dashboards. App building on the side. Based in New Panvel, Mumbai — open to remote
+              and relocation, including Europe.
             </p>
             <a className="pill pill-lime contact-resume" href={RESUME_URL} download>
               Download resume <span aria-hidden="true">↓</span>
